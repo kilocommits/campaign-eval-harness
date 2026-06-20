@@ -133,6 +133,3 @@ add a second judge to measure inter-judge agreement.
 
 MIT — see `LICENSE`.
 
-## License
-
-MIT — see `LICENSE`.
