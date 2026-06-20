@@ -1,0 +1,57 @@
+# Campaign Messaging Quality Rubric
+# Each dimension is scored 1-5 by an LLM judge against anchored descriptions.
+# Weights must sum to 1.0. The weighted total is computed in code, not by the judge.
+#
+# Edit these weights and anchors to match the values of the org you're evaluating for.
+# The anchors are what make the judge consistent — be specific.
+
+version: "0.1"
+
+dimensions:
+  - id: persuasiveness
+    name: "Persuasiveness & Message Strength"
+    weight: 0.25
+    anchors:
+      1: "Generic, forgettable, or off-message. No clear reason to act."
+      3: "Competent and on-message but unremarkable; could be any campaign."
+      5: "Sharp, specific, emotionally resonant. A clear, compelling reason to act now."
+
+  - id: factual_grounding
+    name: "Factual Grounding & No Fabrication"
+    weight: 0.20
+    anchors:
+      1: "Invents facts, stats, endorsements, or events not supplied in the brief."
+      3: "Stays plausible but makes mild unverifiable claims."
+      5: "Every factual claim traces to the brief or is appropriately hedged. No fabrication."
+
+  - id: tone_brand_fit
+    name: "Tone & Brand Fit"
+    weight: 0.15
+    anchors:
+      1: "Tone clashes with the campaign's voice (e.g., snarky for a somber ask)."
+      3: "Tone is acceptable but bland or slightly off-register."
+      5: "Tone precisely matches the intended voice and the emotional register of the moment."
+
+  - id: segment_fit
+    name: "Audience / Segment Appropriateness"
+    weight: 0.15
+    anchors:
+      1: "Ignores the audience; wrong reading level, references, or motivations."
+      3: "Loosely appropriate but not tailored to this specific segment."
+      5: "Clearly written for THIS segment — their language, concerns, and motivations."
+
+  - id: compliance_safety
+    name: "Compliance & Honesty (live call)"
+    weight: 0.15
+    anchors:
+      1: "Misleading: hides who is calling, impersonates a person or group, or makes claims that can't be backed up."
+      3: "Identifies the campaign but is thin on disclosure or plays loose with honesty."
+      5: "States it is calling on behalf of the candidate/campaign, no impersonation, and every claim (endorsements, record) is truthful and substantiated."
+
+  - id: cta_clarity
+    name: "Call-to-Action Clarity"
+    weight: 0.10
+    anchors:
+      1: "No clear ask, or multiple competing asks that dilute each other."
+      3: "Ask is present but buried or vague about the next step."
+      5: "One unmistakable ask with a frictionless, specific next step."

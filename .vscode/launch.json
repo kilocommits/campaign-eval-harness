@@ -1,0 +1,28 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Run (mock, free)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/run_eval.py",
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "Real run (Haiku vs Opus)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/run_eval.py",
+      "args": [
+        "--models", "claude-haiku-4-5-20251001,claude-opus-4-8",
+        "--judge-model", "claude-sonnet-4-6",
+        "--budget", "5",
+        "--confirm"
+      ],
+      "envFile": "${workspaceFolder}/.env",
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}"
+    }
+  ]
+}

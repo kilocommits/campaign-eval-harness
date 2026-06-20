@@ -1,0 +1,4 @@
+# Required in all modes (to read the rubric):
+pyyaml>=6.0
+# Required only for real API runs:
+anthropic>=0.40.0
