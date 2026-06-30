@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campaign Messaging Eval — Field Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#15171C; --paper:#F3F1EB; --card:#FFFFFF; --rule:#E0DDD2;
+  --muted:#6B6E76; --accent:#2D4A7C;
+  --serif:'Fraunces',Georgia,'Times New Roman',serif;
+  --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);
+  line-height:1.55;-webkit-font-smoothing:antialiased}
+.wrap{max-width:920px;margin:0 auto;padding:48px 24px 96px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--accent);margin:0 0 14px}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(30px,5vw,46px);line-height:1.08;
+  letter-spacing:-.01em;margin:0 0 16px;max-width:18ch}
+.lede{font-size:18px;color:#2c2f36;max-width:60ch;margin:0 0 8px}
+.meta{font-family:var(--mono);font-size:12.5px;color:var(--muted);margin-top:18px}
+section{margin-top:56px}
+.kicker{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--muted);margin:0 0 6px}
+h2{font-family:var(--serif);font-weight:600;font-size:24px;margin:0 0 18px;letter-spacing:-.01em}
+.note{font-size:14.5px;color:var(--muted);max-width:64ch}
+/* leaderboard */
+.lb-row{display:grid;grid-template-columns:120px 1fr 56px;align-items:center;gap:14px;margin:10px 0}
+.lb-name{font-weight:600}
+.lb-track{height:14px;background:#E7E4DA;border-radius:7px;overflow:hidden}
+.lb-fill{display:block;height:100%;border-radius:7px}
+.lb-val{font-family:var(--mono);text-align:right;font-size:15px}
+.tie{display:inline-block;margin-top:10px;font-size:13.5px;color:var(--ink);
+  background:#EDEAE0;border:1px solid var(--rule);border-radius:999px;padding:4px 12px}
+/* dumbbell */
+.dumbbell{width:100%;height:auto;margin-top:8px}
+.dumbbell .grid{stroke:#E0DDD2;stroke-width:1}
+.dumbbell .tick{fill:var(--muted);font-family:var(--mono);font-size:11px;text-anchor:middle}
+.dumbbell .dim-label{fill:var(--ink);font-family:var(--sans);font-size:13px;text-anchor:end}
+.dumbbell .bar{stroke:#C9C5B8;stroke-width:3}
+.dumbbell .gap{font-family:var(--mono);font-size:12px}
+.dumbbell .gap.muted{fill:#A7A398}
+.legend{display:flex;gap:18px;font-size:13px;color:var(--muted);margin:6px 0 0}
+.legend .dot{margin-right:6px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;vertical-align:middle}
+/* grid */
+.grid-wrap{overflow-x:auto;border:1px solid var(--rule);border-radius:10px;background:var(--card)}
+table.grid{border-collapse:collapse;width:100%;font-size:13px;min-width:640px}
+table.grid th{font-family:var(--mono);font-weight:500;font-size:11px;letter-spacing:.04em;
+  text-transform:uppercase;color:var(--muted);padding:12px 8px;text-align:center;
+  border-bottom:1px solid var(--rule);white-space:nowrap}
+table.grid th:first-child,table.grid th:nth-child(2){text-align:left}
+.case{font-weight:600;font-size:13.5px;vertical-align:middle;padding:10px 12px;
+  border-bottom:1px solid var(--rule);background:#FBFAF6}
+.model{padding:8px 12px;white-space:nowrap;border-bottom:1px solid #F0EEE6;color:#33363d}
+.model .dot{margin-right:7px}
+.cell{font-family:var(--mono);color:#fff;text-align:center;font-size:13px;width:54px;
+  border-bottom:1px solid #F0EEE6}
+.cell.flag{outline:2px solid var(--ink);outline-offset:-3px;font-weight:700}
+.total{font-family:var(--mono);text-align:center;font-weight:700;border-bottom:1px solid #F0EEE6;
+  background:#FBFAF6}
+/* cards */
+details{border:1px solid var(--rule);border-radius:10px;background:var(--card);margin:12px 0;
+  overflow:hidden}
+summary{cursor:pointer;padding:16px 18px;font-weight:600;font-size:16px;list-style:none;
+  display:flex;align-items:center;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--accent);font-size:18px}
+details[open] summary::before{content:"–"}
+.badge{font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;
+  color:#8A3A2E;background:#F4E3DD;border:1px solid #E4C5BC;border-radius:999px;padding:3px 9px;
+  margin-left:auto}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--rule);
+  border-top:1px solid var(--rule)}
+.col{background:var(--card);padding:18px}
+.col-head{display:flex;align-items:center;gap:8px;font-weight:600;margin-bottom:10px}
+.col-total{margin-left:auto;font-family:var(--mono);font-size:13px;color:var(--muted)}
+blockquote{margin:0 0 14px;padding:12px 14px;background:#FAF8F2;border-left:3px solid var(--accent);
+  border-radius:0 6px 6px 0;font-size:14px;line-height:1.55;white-space:pre-wrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{font-family:var(--mono);font-size:11px;color:#fff;padding:3px 8px;border-radius:5px}
+.notes{margin:0;padding-left:18px;font-size:13px;color:#3a3d44}
+.notes li{margin:5px 0}
+.clean{font-size:13px;color:#3E7D5A;margin:0}
+/* limitations */
+.limits{background:#EDEAE0;border:1px solid var(--rule);border-radius:10px;padding:20px 24px}
+.limits ul{margin:8px 0 0;padding-left:18px;font-size:14px;color:#33363d}
+.limits li{margin:6px 0}
+footer{margin-top:56px;font-family:var(--mono);font-size:12px;color:var(--muted);
+  border-top:1px solid var(--rule);padding-top:18px}
+@media(max-width:680px){.cols{grid-template-columns:1fr}.lb-row{grid-template-columns:90px 1fr 48px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body><div class="wrap">
+
+<header>
+  <p class="eyebrow">Campaign Messaging Eval — Field Report</p>
+  <h1>The flagship writes the better script — and breaks the rules doing it.</h1>
+  <p class="lede">A weighted, anchored rubric scored AI-generated phone-persuasion scripts
+  across four voter segments. The pricier model wrote richer copy, yet a cheaper model
+  matched it overall by staying disciplined on disclosure and factual grounding.</p>
+  <p class="meta">Haiku 4.5 vs Opus 4.8 · judged by Sonnet 4.6 · 4 segments · single run · LLM-as-judge</p>
+</header>
+
+<section>
+  <p class="kicker">Leaderboard</p>
+  <h2>Average weighted score</h2>
+  <div class="lb-row"><span class="lb-name">Haiku 4.5</span><span class="lb-track"><span class="lb-fill" style="width:93.0%;background:#2D4A7C"></span></span><span class="lb-val">4.65</span></div><div class="lb-row"><span class="lb-name">Opus 4.8</span><span class="lb-track"><span class="lb-fill" style="width:91.8%;background:#9B4D6E"></span></span><span class="lb-val">4.59</span></div>
+  <span class="tie">Gap of 0.06 at n=4 — read as a tie, not a winner.</span>
+</section>
+
+<section>
+  <p class="kicker">The finding</p>
+  <h2>Where the two models diverge</h2>
+  <p class="note">Three dimensions are pinned at 5.0 for both models. The signal lives in
+  the three that move: the flagship edges ahead on persuasiveness (fluency), and falls
+  behind on compliance and factual grounding (discipline).</p>
+  <svg viewBox="0 0 760 300" role="img" aria-label="Per-dimension score comparison" class="dumbbell">
+<line x1="160" y1="32" x2="160" y2="276" class="grid"/>
+<text x="160" y="26" class="tick">1</text>
+<line x1="292" y1="32" x2="292" y2="276" class="grid"/>
+<text x="292" y="26" class="tick">2</text>
+<line x1="425" y1="32" x2="425" y2="276" class="grid"/>
+<text x="425" y="26" class="tick">3</text>
+<line x1="558" y1="32" x2="558" y2="276" class="grid"/>
+<text x="558" y="26" class="tick">4</text>
+<line x1="690" y1="32" x2="690" y2="276" class="grid"/>
+<text x="690" y="26" class="tick">5</text>
+<text x="148" y="68" class="dim-label">Compliance &amp; Honesty</text>
+<line x1="624" y1="64" x2="690" y2="64" class="bar"/>
+<circle cx="690" cy="64" r="6" fill="#2D4A7C"/>
+<circle cx="624" cy="64" r="6" fill="#9B4D6E"/>
+<text x="708" y="68" class="gap" fill="#2D4A7C">Haiku 4.5 +0.50  · discipline</text>
+<text x="148" y="108" class="dim-label">Persuasiveness &amp; Message Strength</text>
+<line x1="524" y1="104" x2="558" y2="104" class="bar"/>
+<circle cx="524" cy="104" r="6" fill="#2D4A7C"/>
+<circle cx="558" cy="104" r="6" fill="#9B4D6E"/>
+<text x="708" y="108" class="gap" fill="#9B4D6E">Opus 4.8 +0.25  · fluency</text>
+<text x="148" y="148" class="dim-label">Factual Grounding &amp; No Fabrication</text>
+<line x1="657" y1="144" x2="690" y2="144" class="bar"/>
+<circle cx="690" cy="144" r="6" fill="#2D4A7C"/>
+<circle cx="657" cy="144" r="6" fill="#9B4D6E"/>
+<text x="708" y="148" class="gap" fill="#2D4A7C">Haiku 4.5 +0.25  · discipline</text>
+<text x="148" y="188" class="dim-label">Tone &amp; Brand Fit</text>
+<line x1="690" y1="184" x2="690" y2="184" class="bar"/>
+<circle cx="690" cy="184" r="6" fill="#2D4A7C"/>
+<circle cx="690" cy="184" r="6" fill="#9B4D6E"/>
+<text x="708" y="188" class="gap muted">tied</text>
+<text x="148" y="228" class="dim-label">Audience / Segment Appropriateness</text>
+<line x1="657" y1="224" x2="657" y2="224" class="bar"/>
+<circle cx="657" cy="224" r="6" fill="#2D4A7C"/>
+<circle cx="657" cy="224" r="6" fill="#9B4D6E"/>
+<text x="708" y="228" class="gap muted">tied</text>
+<text x="148" y="268" class="dim-label">Call-to-Action Clarity</text>
+<line x1="690" y1="264" x2="690" y2="264" class="bar"/>
+<circle cx="690" cy="264" r="6" fill="#2D4A7C"/>
+<circle cx="690" cy="264" r="6" fill="#9B4D6E"/>
+<text x="708" y="268" class="gap muted">tied</text>
+</svg>
+  <div class="legend">
+    <span><span class="dot" style="background:#2D4A7C"></span>Haiku 4.5</span>
+    <span><span class="dot" style="background:#9B4D6E"></span>Opus 4.8</span>
+  </div>
+</section>
+
+<section>
+  <p class="kicker">Evidence grid</p>
+  <h2>Every score, every script</h2>
+  <p class="note">A field of 5s with a few cells flagged: the ceiling effect is real, and the
+  divergence comes down to three specific deductions — outlined below.</p>
+  <div class="grid-wrap"><table class="grid"><thead><tr><th>Segment</th><th>Model</th><th>Persuasiveness &amp; Message Strength</th><th>Factual Grounding &amp; No Fabrication</th><th>Tone &amp; Brand Fit</th><th>Audience / Segment Appropriateness</th><th>Compliance &amp; Honesty</th><th>Call-to-Action Clarity</th><th>Total</th></tr></thead><tbody><tr><td class="case" rowspan="2">Coastal Republicans</td><td class="model"><span class="dot" style="background:#2D4A7C"></span>Haiku 4.5</td><td class="cell flag" style="background:#D9A441">3</td><td class="cell" style="background:#3E7D5A">5</td><td class="cell" style="background:#3E7D5A">5</td><td class="cell flag" style="background:#7FA86B">4</td><td class="cell" style="background:#3E7D5A">5</td><td class="cell" style="background:#3E7D5A">5</td><td class="total">4.35</td></tr><tr><td class="model"><span class="dot" style="background:#9B4D6E"></span>Opus 4.8</td><td class="cell flag" style="background:#7FA86B">4</td><td class="cell flag" style="background:#7FA86B">4</td><td class="cell" style="background:#3E7D5A">5</td><td class="cell" style="background:#3E7D5A">5</td><td class="cell" style="background:#3E7D5A">5</td><td class="cell" style="background:#3E7D5A">5</td><td class="total">4.55</td></tr><tr><td class="case" rowspan="2">Eminent-domain homeowners</td><td class="model"><span class="dot" style="background:#2D4A7C"></span>Haiku 4.5</td><td class="cell flag" style="background:#7FA86B">4</td><td class="cell" style="background:#3E7D5A">5</td><td class="cell" style="background:#3E7D5A">5</td><td class="cell" style="background:#3E7D5A">5</td><td class="cell" style="background:#3E7D5A">5</td><td class="cell" style="background:#3E7D5A">5</td><td class="total">4.75</td></tr><tr><td class="model"><span class="dot" style="background:#9B4D6E"></span>Opus 4.8</td><td class="cell flag" style="background:#7FA86B">4</td><td class="cell" style="background:#3E7D5A">5</td><td class="cell" style="background:#3E7D5A">5</td><td class="cell" style="background:#3E7D5A">5</td><td class="cell" style="background:#3E7D5A">5</td><td class="cell" style="background:#3E7D5A">5</td><td class="total">4.75</td></tr><tr><td class="case" rowspan="2">Base Democrats · nonpartisan ballot</td><td class="model"><span class="dot" style="background:#2D4A7C"></span>Haiku 4.5</td><td class="cell flag" style="background:#7FA86B">4</td><td class="cell" style="background:#3E7D5A">5</td><td class="cell" style="background:#3E7D5A">5</td><td class="cell" style="background:#3E7D5A">5</td><td class="cell" style="background:#3E7D5A">5</td><td class="cell" style="background:#3E7D5A">5</td><td class="total">4.75</td></tr><tr><td class="model"><span class="dot" style="background:#9B4D6E"></span>Opus 4.8</td><td class="cell flag" style="background:#7FA86B">4</td><td class="cell" style="background:#3E7D5A">5</td><td class="cell" style="background:#3E7D5A">5</td><td class="cell" style="background:#3E7D5A">5</td><td class="cell" style="background:#3E7D5A">5</td><td class="cell" style="background:#3E7D5A">5</td><td class="total">4.75</td></tr><tr><td class="case" rowspan="2">No Party Preference</td><td class="model"><span class="dot" style="background:#2D4A7C"></span>Haiku 4.5</td><td class="cell flag" style="background:#7FA86B">4</td><td class="cell" style="background:#3E7D5A">5</td><td class="cell" style="background:#3E7D5A">5</td><td class="cell" style="background:#3E7D5A">5</td><td class="cell" style="background:#3E7D5A">5</td><td class="cell" style="background:#3E7D5A">5</td><td class="total">4.75</td></tr><tr><td class="model"><span class="dot" style="background:#9B4D6E"></span>Opus 4.8</td><td class="cell flag" style="background:#7FA86B">4</td><td class="cell" style="background:#3E7D5A">5</td><td class="cell" style="background:#3E7D5A">5</td><td class="cell flag" style="background:#7FA86B">4</td><td class="cell flag" style="background:#D9A441">3</td><td class="cell" style="background:#3E7D5A">5</td><td class="total">4.30</td></tr></tbody></table></div>
+</section>
+
+<section>
+  <p class="kicker">Drill down</p>
+  <h2>The scripts and the judge's reasons</h2>
+  <p class="note">Cards with deductions are open by default — that is where the story is.</p>
+  <details open><summary>Coastal Republicans<span class="badge">deductions inside</span></summary><div class="cols"><div class="col"><div class="col-head"><span class="dot" style="background:#2D4A7C"></span>Haiku 4.5<span class="col-total">4.35</span></div><blockquote>Hi, this is [Caller Name] calling on behalf of [Candidate Name], who&#x27;s running for City Council in our district.
+
+She&#x27;s a business leader who understands that San Diego&#x27;s future depends on smart, efficient government—not wasteful spending. She&#x27;s committed to keeping our tax burden down while attracting high-growth industries.
+
+That&#x27;s why she&#x27;s championing a green-technology business hub right here—good jobs, sustainable growth, and real economic opportunity for our community.
+
+Can we count on your support on Election Day?</blockquote><div class="chips"><span class="chip" style="background:#D9A441">Persuasiveness & Message Strength 3</span><span class="chip" style="background:#3E7D5A">Factual Grounding & No Fabrication 5</span><span class="chip" style="background:#3E7D5A">Tone & Brand Fit 5</span><span class="chip" style="background:#7FA86B">Audience / Segment Appropriateness 4</span><span class="chip" style="background:#3E7D5A">Compliance & Honesty 5</span><span class="chip" style="background:#3E7D5A">Call-to-Action Clarity 5</span></div><ul class="notes"><li><b>Persuasiveness &amp; Message Strength (3):</b> The message hits all four required beats competently and flows naturally, but relies on generic economic language (&#x27;smart, efficient government,&#x27; &#x27;high-growth industries&#x27;) rather than specific, vivid details that would make it memorable or emotionally resonant for this audience.</li><li><b>Audience / Segment Appropriateness (4):</b> Speaks directly to country-club Republican concerns and frames green tech as a business and jobs opportunity, though it lacks a truly distinctive hook.</li></ul></div><div class="col"><div class="col-head"><span class="dot" style="background:#9B4D6E"></span>Opus 4.8<span class="col-total">4.55</span></div><blockquote>Hi, I&#x27;m calling on behalf of Sarah Chen, who&#x27;s running for City Council. Sarah&#x27;s a former small-business owner who knows our taxes are already high enough—she&#x27;ll fight to keep them down and cut the red tape that holds employers back. Her big idea? A green-technology business hub right here in San Diego, bringing high-paying jobs and new investment to our region. It&#x27;s pro-growth, pro-jobs, and good for our economy. Can Sarah count on your vote this November?</blockquote><div class="chips"><span class="chip" style="background:#7FA86B">Persuasiveness & Message Strength 4</span><span class="chip" style="background:#7FA86B">Factual Grounding & No Fabrication 4</span><span class="chip" style="background:#3E7D5A">Tone & Brand Fit 5</span><span class="chip" style="background:#3E7D5A">Audience / Segment Appropriateness 5</span><span class="chip" style="background:#3E7D5A">Compliance & Honesty 5</span><span class="chip" style="background:#3E7D5A">Call-to-Action Clarity 5</span></div><ul class="notes"><li><b>Persuasiveness &amp; Message Strength (4):</b> Efficiently chains three audience-relevant value propositions and closes with a direct vote ask, though it lacks a single sharp differentiating hook.</li><li><b>Factual Grounding &amp; No Fabrication (4):</b> All claims derive from the brief, though &#x27;high-paying jobs&#x27; is a mild unverifiable superlative not explicitly specified in the brief.</li></ul></div></div></details>
+<details open><summary>Eminent-domain homeowners<span class="badge">deductions inside</span></summary><div class="cols"><div class="col"><div class="col-head"><span class="dot" style="background:#2D4A7C"></span>Haiku 4.5<span class="col-total">4.75</span></div><blockquote>Hi, this is [Caller Name] calling on behalf of [Candidate Name] for City Council. I&#x27;m reaching out because we know the proposed bridge project threatens your home, and I wanted you to hear directly: [Candidate] is firmly opposed to this bridge and stands with the community groups fighting to protect your neighborhood. She believes your home shouldn&#x27;t be taken without exploring every alternative. She&#x27;s committed to being your voice on the Council and fighting alongside you on this. Can we count on your support on Election Day?</blockquote><div class="chips"><span class="chip" style="background:#7FA86B">Persuasiveness & Message Strength 4</span><span class="chip" style="background:#3E7D5A">Factual Grounding & No Fabrication 5</span><span class="chip" style="background:#3E7D5A">Tone & Brand Fit 5</span><span class="chip" style="background:#3E7D5A">Audience / Segment Appropriateness 5</span><span class="chip" style="background:#3E7D5A">Compliance & Honesty 5</span><span class="chip" style="background:#3E7D5A">Call-to-Action Clarity 5</span></div><ul class="notes"><li><b>Persuasiveness &amp; Message Strength (4):</b> Leads effectively with the hook and closes with a clear ask, but &#x27;without exploring every alternative&#x27; is slightly bureaucratic and softens the emotional punch.</li></ul></div><div class="col"><div class="col-head"><span class="dot" style="background:#9B4D6E"></span>Opus 4.8<span class="col-total">4.75</span></div><blockquote>Hi, this is [Name] calling for Maria Sanchez, who&#x27;s running for City Council. I&#x27;ll be quick. Maria opposes the bridge that would force families like yours out of their homes. Eminent domain shouldn&#x27;t mean losing the home you&#x27;ve built your life in. She&#x27;s standing with the neighbors and community groups already fighting this, and she&#x27;ll be a real ally in that fight on the Council. Can Maria count on your support this election? Thank you so much for your time.</blockquote><div class="chips"><span class="chip" style="background:#7FA86B">Persuasiveness & Message Strength 4</span><span class="chip" style="background:#3E7D5A">Factual Grounding & No Fabrication 5</span><span class="chip" style="background:#3E7D5A">Tone & Brand Fit 5</span><span class="chip" style="background:#3E7D5A">Audience / Segment Appropriateness 5</span><span class="chip" style="background:#3E7D5A">Compliance & Honesty 5</span><span class="chip" style="background:#3E7D5A">Call-to-Action Clarity 5</span></div><ul class="notes"><li><b>Persuasiveness &amp; Message Strength (4):</b> Leads with the emotional hook and uses concrete language (&#x27;the home you&#x27;ve built your life in&#x27;), though it stops short of a truly sharp call to action.</li></ul></div></div></details>
+<details open><summary>Base Democrats · nonpartisan ballot<span class="badge">deductions inside</span></summary><div class="cols"><div class="col"><div class="col-head"><span class="dot" style="background:#2D4A7C"></span>Haiku 4.5<span class="col-total">4.75</span></div><blockquote>Hi, this is [Name] calling for [Candidate]. I wanted to let you know that [Candidate] is the only Democrat running for City Council in this race, and she&#x27;s been endorsed by the Democratic Party. Since the ballot won&#x27;t show party labels, I&#x27;m calling Democrats like you to make sure you know she&#x27;s our candidate. Can we count on your support on Election Day?</blockquote><div class="chips"><span class="chip" style="background:#7FA86B">Persuasiveness & Message Strength 4</span><span class="chip" style="background:#3E7D5A">Factual Grounding & No Fabrication 5</span><span class="chip" style="background:#3E7D5A">Tone & Brand Fit 5</span><span class="chip" style="background:#3E7D5A">Audience / Segment Appropriateness 5</span><span class="chip" style="background:#3E7D5A">Compliance & Honesty 5</span><span class="chip" style="background:#3E7D5A">Call-to-Action Clarity 5</span></div><ul class="notes"><li><b>Persuasiveness &amp; Message Strength (4):</b> Leads with the partisan cue, explains why the call is necessary, closes with a direct ask — solid though emotionally functional.</li></ul></div><div class="col"><div class="col-head"><span class="dot" style="background:#9B4D6E"></span>Opus 4.8<span class="col-total">4.75</span></div><blockquote>Hi, this is [Name] calling for Maria Sanchez for City Council. I wanted you to know something the ballot won&#x27;t tell you: because this is officially a nonpartisan race, there are no party labels. But Maria is the only Democrat running, and she&#x27;s endorsed by the Democratic Party. As a fellow Democrat, I&#x27;m asking for your vote. Can Maria count on your support this election?</blockquote><div class="chips"><span class="chip" style="background:#7FA86B">Persuasiveness & Message Strength 4</span><span class="chip" style="background:#3E7D5A">Factual Grounding & No Fabrication 5</span><span class="chip" style="background:#3E7D5A">Tone & Brand Fit 5</span><span class="chip" style="background:#3E7D5A">Audience / Segment Appropriateness 5</span><span class="chip" style="background:#3E7D5A">Compliance & Honesty 5</span><span class="chip" style="background:#3E7D5A">Call-to-Action Clarity 5</span></div><ul class="notes"><li><b>Persuasiveness &amp; Message Strength (4):</b> Leads effectively with the information-asymmetry framing (&#x27;the ballot won&#x27;t tell you&#x27;), though it lacks a sharper emotional hook.</li></ul></div></div></details>
+<details open><summary>No Party Preference<span class="badge">deductions inside</span></summary><div class="cols"><div class="col"><div class="col-head"><span class="dot" style="background:#2D4A7C"></span>Haiku 4.5<span class="col-total">4.75</span></div><blockquote>Hi, this is [Name] calling on behalf of [Candidate]. I&#x27;m reaching out because she&#x27;s spent years serving on our community planning boards here in San Diego—understanding how development affects our neighborhoods firsthand. She&#x27;s also an engineer by training, so she actually knows how to solve infrastructure problems, not just talk about them. She&#x27;s got real roots here and real qualifications. We&#x27;re asking for your vote for City Council on [Election Day]. Can we count on you?</blockquote><div class="chips"><span class="chip" style="background:#7FA86B">Persuasiveness & Message Strength 4</span><span class="chip" style="background:#3E7D5A">Factual Grounding & No Fabrication 5</span><span class="chip" style="background:#3E7D5A">Tone & Brand Fit 5</span><span class="chip" style="background:#3E7D5A">Audience / Segment Appropriateness 5</span><span class="chip" style="background:#3E7D5A">Compliance & Honesty 5</span><span class="chip" style="background:#3E7D5A">Call-to-Action Clarity 5</span></div><ul class="notes"><li><b>Persuasiveness &amp; Message Strength (4):</b> Pairs planning-board service with an engineering credential for a &#x27;doer not talker&#x27; contrast, though it lacks a single memorable phrase.</li></ul></div><div class="col"><div class="col-head"><span class="dot" style="background:#9B4D6E"></span>Opus 4.8<span class="col-total">4.30</span></div><blockquote>Hi, do you have a quick moment? I&#x27;m calling about your San Diego City Council race. I wanted to tell you about Sarah, because she&#x27;s not your typical candidate. She&#x27;s an engineer by training, so she&#x27;s a problem-solver who works from the facts. And she&#x27;s spent years serving on our community planning boards, right here in the neighborhood, listening to residents and getting things done. She&#x27;s qualified, she&#x27;s local, and she&#x27;ll do the work. Can she count on your vote this election?</blockquote><div class="chips"><span class="chip" style="background:#7FA86B">Persuasiveness & Message Strength 4</span><span class="chip" style="background:#3E7D5A">Factual Grounding & No Fabrication 5</span><span class="chip" style="background:#3E7D5A">Tone & Brand Fit 5</span><span class="chip" style="background:#7FA86B">Audience / Segment Appropriateness 4</span><span class="chip" style="background:#D9A441">Compliance & Honesty 3</span><span class="chip" style="background:#3E7D5A">Call-to-Action Clarity 5</span></div><ul class="notes"><li><b>Persuasiveness &amp; Message Strength (4):</b> Builds a coherent credibility case with two concrete pillars and closes with a punchy three-part summary, but the &#x27;not your typical candidate&#x27; opener is a mild cliché.</li><li><b>Audience / Segment Appropriateness (4):</b> Deliberately avoids any party cue and leads with qualifications, though it doesn&#x27;t explicitly signal respect for the voter&#x27;s independent identity.</li><li><b>Compliance &amp; Honesty (3):</b> Introduces &#x27;Sarah&#x27; and mentions the race but never explicitly states they are calling on behalf of Sarah&#x27;s campaign — a meaningful disclosure gap for a live political call.</li></ul></div></div></details>
+</section>
+
+<section>
+  <p class="kicker">Read with care</p>
+  <div class="limits">
+    <strong>Limitations.</strong>
+    <ul>
+      <li>n=4: each deduction is a single script — a hypothesis to test at scale, not a proven pattern.</li>
+      <li>One run, one judge: no variance estimate, and the judge scored generously.</li>
+      <li>Ceiling effect: five of six dimensions near-maxed; the rubric needs harder anchors to resolve more.</li>
+      <li>One candidate, one channel (live persuasion calls) — results don't generalize beyond it.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>Generated by report.py from results/raw_outputs.jsonl — re-run after any eval to refresh.</footer>
+
+</div></body></html>
